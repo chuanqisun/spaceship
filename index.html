@@ -846,6 +846,21 @@
           color: var(--hot);
         }
       }
+      /* Steady states where the motion is the only signal: the generating arc stays lit, the measuring word and the idle mode stay orange. */
+      @media (prefers-reduced-motion: reduce) {
+        .measuring {
+          animation: none;
+        }
+        &[data-generating]::after {
+          animation: none;
+          border: var(--stroke) solid var(--hot);
+          border-top-color: var(--hot);
+        }
+        #mode-toggle[aria-pressed="false"] b {
+          animation: none;
+          color: var(--hot);
+        }
+      }
     </style>
   </head>
   <body>
