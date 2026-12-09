@@ -3,7 +3,9 @@ const MODEL = "gpt-oss-120b"
 
 export const KEY_STORAGE = "cerebras-api-key"
 
-export const storedApiKey = () => localStorage.getItem(KEY_STORAGE)?.trim()
+import { readItem } from "../storage.ts"
+
+export const storedApiKey = () => readItem(KEY_STORAGE)?.trim()
 
 export type CompletionRequest = {
   apiKey: string

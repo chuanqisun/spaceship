@@ -1,5 +1,6 @@
 import { KEY_STORAGE as CEREBRAS_KEY_STORAGE } from "../llm/cerebras.ts"
 import { KEY_STORAGE as GEMINI_KEY_STORAGE } from "../llm/decisions.ts"
+import { readItem, writeItem } from "../storage.ts"
 
 /** Each key's field in the dialog's form, by name, and where it is kept for reuse. */
 const KEY_FIELDS = { cerebras: CEREBRAS_KEY_STORAGE, gemini: GEMINI_KEY_STORAGE }
@@ -16,14 +17,14 @@ export function bindModeToggle(toggle: HTMLButtonElement, dialog: HTMLDialogElem
 
   toggle.addEventListener("click", () => {
     if (isLive) return reloadAs(false)
-    for (const [name, storageKey] of Object.entries(KEY_FIELDS)) inputOf(name).value = localStorage.getItem(storageKey) ?? ""
+    for (const [name, storageKey] of Object.entries(KEY_FIELDS)) inputOf(name).value = readItem(storageKey) ?? ""
     dialog.showModal()
   })
   dialog.addEventListener("close", () => {
     const choice = dialog.returnValue
     dialog.returnValue = ""
     if (choice !== "live") return
-    for (const [name, storageKey] of Object.entries(KEY_FIELDS)) localStorage.setItem(storageKey, inputOf(name).value.trim())
+    for (const [name, storageKey] of Object.entries(KEY_FIELDS)) writeItem(storageKey, inputOf(name).value.trim())
     reloadAs(true)
   })
 }
