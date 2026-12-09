@@ -45,10 +45,19 @@ export async function createDecisions(apiKey: string, request: DecisionRequest, 
     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
     body: JSON.stringify(request),
   })
-  const body = await response.json()
+  const body = await bodyOf(response)
 
-  if (!response.ok)
-    throw new Error(`HTTP ${response.status} ${body.error?.code ?? ""} ${body.error?.status ?? ""}: ${body.error?.message ?? JSON.stringify(body)}`)
+  if (!response.ok) throw new Error(`HTTP ${response.status} ${body.error?.code ?? ""} ${body.error?.status ?? ""}: ${body.error?.message ?? body.raw}`)
 
   return body as DecisionResponse
+}
+
+/** The response as a decisions error body when it parses, otherwise the raw text: a gateway error page should not mask the HTTP status behind a parse failure. */
+async function bodyOf(response: Response) {
+  const raw = await response.text()
+  try {
+    return { ...JSON.parse(raw), raw }
+  } catch {
+    return { raw }
+  }
 }
