@@ -287,7 +287,10 @@ function afterStreaming(request: () => void) {
 function regenerateFuture() {
   isFutureStale = false
   restCount = shownCount ?? 0
-  stream.regenerate(shownCount ?? 0, "steering changed", steering())
+  stream.regenerate(shownCount ?? 0, "steering changed", steering()).catch((error) => {
+    console.error(error)
+    settleTopUp(countWords(stream.text))
+  })
 }
 
 function steering(): Steering {
