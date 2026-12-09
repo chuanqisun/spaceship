@@ -14,6 +14,19 @@ export type CompletionRequest = {
   signal: AbortSignal
 }
 
+/** One SSE frame's delta content; a frame that is not valid JSON is skipped, so one bad frame cannot end a whole generation. */
+function contentOf(data: string): string | undefined {
+  let content: unknown
+  try {
+    content = JSON.parse(data)
+  } catch {
+    console.warn("skipping malformed stream frame", data)
+    return undefined
+  }
+  const delta = (content as { choices?: { delta?: { content?: unknown } }[] }).choices?.[0]?.delta?.content
+  return typeof delta === "string" ? delta : undefined
+}
+
 export async function* streamCompletion({ apiKey, system, user, temperature, maxCompletionTokens, signal }: CompletionRequest) {
   const response = await fetch(API_URL, {
     method: "POST",
@@ -49,8 +62,8 @@ export async function* streamCompletion({ apiKey, system, user, temperature, max
     for (const line of events) {
       const data = line.startsWith("data:") ? line.slice(5).trim() : ""
       if (!data || data === "[DONE]") continue
-      const content = JSON.parse(data).choices?.[0]?.delta?.content
-      if (content) yield content as string
+      const content = contentOf(data)
+      if (content) yield content
     }
   }
 }
